@@ -52,7 +52,10 @@
       </b-button>
     </b-card>
     <b-card class="mt-3">
-      <template v-slot:header>SSVC Evaluations ({{ total }})</template>
+      <template v-slot:header
+        >SSVC Evaluations ({{ rangeStart }}-{{ rangeEnd }} /
+        {{ total }})</template
+      >
       <b-alert v-if="listError" variant="danger" show>{{ listError }}</b-alert>
       <b-row>
         <b-col md="4">
@@ -116,6 +119,14 @@ const evaluations = ref([]);
 const total = ref(0);
 const nextPageToken = ref(null);
 const pageTokenStack = ref([]);
+const rangeStart = computed(() =>
+  evaluations.value.length ? pageTokenStack.value.length * 20 + 1 : 0,
+);
+const rangeEnd = computed(() =>
+  evaluations.value.length
+    ? rangeStart.value + evaluations.value.length - 1
+    : 0,
+);
 const listError = ref(null);
 const decisionFilter = ref(null);
 const statusFilter = ref(null);
