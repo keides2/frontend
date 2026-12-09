@@ -202,6 +202,7 @@ async function save() {
       mission_impact: missionImpact.value,
     });
     await load();
+    proxy.$toastr.s('SSVC context saved');
   } catch {
     error.value = 'Failed to save SSVC context.';
   } finally {
