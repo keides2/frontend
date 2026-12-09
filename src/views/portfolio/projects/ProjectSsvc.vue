@@ -77,7 +77,13 @@
           </b-form-group>
         </b-col>
       </b-row>
-      <b-table :items="evaluations" :fields="fields" striped hover>
+      <b-table
+        :items="evaluations"
+        :fields="fields"
+        striped
+        hover
+        @row-clicked="showDetail"
+      >
         <template #cell(decision)="row">{{
           row.item.decision || 'Not Evaluated'
         }}</template>
@@ -94,6 +100,30 @@
         >Next</b-button
       >
     </b-card>
+    <b-modal v-model="showDetailModal" title="SSVC Detail" ok-only>
+      <div v-if="detail">
+        <p><strong>Vulnerability:</strong> {{ detail.vulnerability_id }}</p>
+        <p>
+          <strong>Decision:</strong> {{ detail.decision || 'Not Evaluated' }}
+        </p>
+        <p>
+          <strong>Evaluation Status:</strong> {{ detail.evaluation_status }}
+        </p>
+        <p><strong>System Exposure:</strong> {{ systemExposure || '-' }}</p>
+        <p><strong>Safety Impact:</strong> {{ safetyImpact || '-' }}</p>
+        <p><strong>Mission Impact:</strong> {{ missionImpact || '-' }}</p>
+        <p><strong>Human Impact:</strong> {{ detail.human_impact || '-' }}</p>
+        <p v-if="detail.missing_inputs?.length">
+          <strong>Missing:</strong> {{ detail.missing_inputs.join(', ') }}
+        </p>
+        <p v-if="detail.unresolved_inputs?.length">
+          <strong>Unresolved:</strong> {{ detail.unresolved_inputs.join(', ') }}
+        </p>
+        <p v-if="detail.invalid_inputs?.length">
+          <strong>Invalid:</strong> {{ detail.invalid_inputs.join(', ') }}
+        </p>
+      </div>
+    </b-modal>
   </div>
 </template>
 
@@ -128,6 +158,8 @@ const rangeEnd = computed(() =>
     : 0,
 );
 const listError = ref(null);
+const detail = ref(null);
+const showDetailModal = ref(false);
 const decisionFilter = ref(null);
 const statusFilter = ref(null);
 const decisionOptions = [
@@ -225,6 +257,18 @@ function previousPage() {
   loadEvaluations(
     pageTokenStack.value[pageTokenStack.value.length - 1] || null,
   );
+}
+
+async function showDetail(item) {
+  try {
+    const response = await proxy.axios.get(
+      `${proxy.$api.BASE_URL}/api/v2/projects/${props.uuid}/ssvc-evaluations/${item.component_uuid}/${item.vulnerability_uuid}`,
+    );
+    detail.value = { ...item, ...response.data };
+    showDetailModal.value = true;
+  } catch {
+    listError.value = 'Failed to load SSVC detail.';
+  }
 }
 
 async function loadEvaluations(pageToken = null) {
