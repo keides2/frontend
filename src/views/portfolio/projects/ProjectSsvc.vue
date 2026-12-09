@@ -60,7 +60,7 @@
             <b-form-select
               v-model="decisionFilter"
               :options="decisionOptions"
-              @change="loadEvaluations()"
+              @change="resetAndLoad"
             />
           </b-form-group>
         </b-col>
@@ -69,7 +69,7 @@
             <b-form-select
               v-model="statusFilter"
               :options="statusOptions"
-              @change="loadEvaluations()"
+              @change="resetAndLoad"
             />
           </b-form-group>
         </b-col>
@@ -80,9 +80,14 @@
         }}</template>
       </b-table>
       <b-button
-        v-if="nextPageToken"
+        v-if="pageTokenStack.length"
         variant="secondary"
-        @click="loadEvaluations(nextPageToken)"
+        class="me-2"
+        @click="previousPage"
+      >
+        Previous
+      </b-button>
+      <b-button v-if="nextPageToken" variant="secondary" @click="nextPage"
         >Next</b-button
       >
     </b-card>
@@ -110,6 +115,7 @@ const saving = ref(false);
 const evaluations = ref([]);
 const total = ref(0);
 const nextPageToken = ref(null);
+const pageTokenStack = ref([]);
 const listError = ref(null);
 const decisionFilter = ref(null);
 const statusFilter = ref(null);
@@ -190,6 +196,23 @@ async function save() {
   } finally {
     saving.value = false;
   }
+}
+
+function resetAndLoad() {
+  pageTokenStack.value = [];
+  loadEvaluations();
+}
+
+function nextPage() {
+  pageTokenStack.value.push(nextPageToken.value);
+  loadEvaluations(nextPageToken.value);
+}
+
+function previousPage() {
+  pageTokenStack.value.pop();
+  loadEvaluations(
+    pageTokenStack.value[pageTokenStack.value.length - 1] || null,
+  );
 }
 
 async function loadEvaluations(pageToken = null) {
