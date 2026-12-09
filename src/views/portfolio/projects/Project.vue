@@ -384,6 +384,10 @@
         >
         <project-epss :key="this.uuid" :uuid="this.uuid" />
       </b-tab>
+      <b-tab ref="ssvc" @click="routeTo('ssvc')">
+        <template v-slot:title><i class="fa fa-tasks"></i> SSVC</template>
+        <project-ssvc :key="this.uuid" :uuid="this.uuid" />
+      </b-tab>
       <b-tab
         ref="policyviolations"
         v-if="isShowPolicyViolations"
@@ -452,6 +456,7 @@ import ProjectExportModal from './ProjectExportModal.vue';
 import ProjectFindings from './ProjectFindings.vue';
 import ProjectPolicyViolations from './ProjectPolicyViolations.vue';
 import ProjectEpss from './ProjectEpss.vue';
+import ProjectSsvc from './ProjectSsvc.vue';
 import ExternalReferencesDropdown from '../../components/ExternalReferencesDropdown.vue';
 
 export default {
@@ -473,6 +478,7 @@ export default {
     ProjectDashboard,
     SeverityCircles,
     ProjectEpss,
+    ProjectSsvc,
     ExternalReferencesDropdown,
   },
   props: {
