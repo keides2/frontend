@@ -51,6 +51,41 @@
         {{ $t('message.cancel') }}
       </b-button>
     </b-card>
+    <b-card class="mt-3">
+      <template v-slot:header>SSVC Evaluations ({{ total }})</template>
+      <b-alert v-if="listError" variant="danger" show>{{ listError }}</b-alert>
+      <b-row>
+        <b-col md="4">
+          <b-form-group label="Decision">
+            <b-form-select
+              v-model="decisionFilter"
+              :options="decisionOptions"
+              @change="loadEvaluations()"
+            />
+          </b-form-group>
+        </b-col>
+        <b-col md="4">
+          <b-form-group label="Evaluation Status">
+            <b-form-select
+              v-model="statusFilter"
+              :options="statusOptions"
+              @change="loadEvaluations()"
+            />
+          </b-form-group>
+        </b-col>
+      </b-row>
+      <b-table :items="evaluations" :fields="fields" striped hover>
+        <template #cell(decision)="row">{{
+          row.item.decision || 'Not Evaluated'
+        }}</template>
+      </b-table>
+      <b-button
+        v-if="nextPageToken"
+        variant="secondary"
+        @click="loadEvaluations(nextPageToken)"
+        >Next</b-button
+      >
+    </b-card>
   </div>
 </template>
 
@@ -72,6 +107,31 @@ const missionImpact = ref(null);
 const humanImpact = ref(null);
 const error = ref(null);
 const saving = ref(false);
+const evaluations = ref([]);
+const total = ref(0);
+const nextPageToken = ref(null);
+const listError = ref(null);
+const decisionFilter = ref(null);
+const statusFilter = ref(null);
+const decisionOptions = [
+  { value: null, text: 'All' },
+  { value: 'IMMEDIATE', text: 'Immediate' },
+  { value: 'OUT_OF_CYCLE', text: 'Out-of-Cycle' },
+  { value: 'SCHEDULED', text: 'Scheduled' },
+  { value: 'DEFER', text: 'Defer' },
+];
+const statusOptions = [
+  { value: null, text: 'All' },
+  { value: 'EVALUATED', text: 'Evaluated' },
+  { value: 'NOT_EVALUATED', text: 'Not Evaluated' },
+];
+const fields = [
+  { key: 'vulnerability_id', label: 'Vulnerability' },
+  { key: 'source', label: 'Source' },
+  { key: 'evaluation_status', label: 'Status' },
+  { key: 'decision', label: 'Decision' },
+  { key: 'human_impact', label: 'Human Impact' },
+];
 const systemExposureOptions = [
   unset,
   { value: 'SMALL', text: 'Small' },
@@ -132,5 +192,32 @@ async function save() {
   }
 }
 
-onMounted(load);
+async function loadEvaluations(pageToken = null) {
+  listError.value = null;
+  try {
+    const response = await proxy.axios.get(
+      `${proxy.$api.BASE_URL}/api/v2/projects/${props.uuid}/ssvc-evaluations`,
+      {
+        params: {
+          sort_by: 'decision',
+          sort_direction: 'desc',
+          limit: 20,
+          decision: decisionFilter.value || undefined,
+          evaluation_status: statusFilter.value || undefined,
+          page_token: pageToken || undefined,
+        },
+      },
+    );
+    evaluations.value = response.data.items || [];
+    total.value = response.data.total ?? evaluations.value.length;
+    nextPageToken.value = response.data.next_page_token || null;
+  } catch {
+    listError.value = 'Failed to load SSVC evaluations.';
+  }
+}
+
+onMounted(() => {
+  load();
+  loadEvaluations();
+});
 </script>
