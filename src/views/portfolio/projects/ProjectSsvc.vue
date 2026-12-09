@@ -200,7 +200,7 @@ async function loadEvaluations(pageToken = null) {
       {
         params: {
           sort_by: 'decision',
-          sort_direction: 'desc',
+          sort_direction: 'DESC',
           limit: 20,
           decision: decisionFilter.value || undefined,
           evaluation_status: statusFilter.value || undefined,
