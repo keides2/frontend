@@ -259,7 +259,8 @@ function previousPage() {
   );
 }
 
-async function showDetail(item) {
+async function showDetail(row) {
+  const item = row.item || row;
   try {
     const response = await proxy.axios.get(
       `${proxy.$api.BASE_URL}/api/v2/projects/${props.uuid}/ssvc-evaluations/${item.component_uuid}/${item.vulnerability_uuid}`,
