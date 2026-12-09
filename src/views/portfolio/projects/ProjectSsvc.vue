@@ -209,7 +209,7 @@ async function loadEvaluations(pageToken = null) {
       },
     );
     evaluations.value = response.data.items || [];
-    total.value = response.data.total ?? evaluations.value.length;
+    total.value = response.data.total?.count ?? evaluations.value.length;
     nextPageToken.value = response.data.next_page_token || null;
   } catch {
     listError.value = 'Failed to load SSVC evaluations.';
